@@ -166,3 +166,23 @@ jobs:
       - name: Stop ClickHouse
         if: always()
         run: docker rm -f clickhouse || true
+
+  buncheck:
+    name: Bun schema-drift checker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: buncheck/go.mod
+          cache: true
+          cache-dependency-path: buncheck/go.sum
+      - name: Vet, build, and test buncheck submodule
+        working-directory: buncheck
+        run: |
+          go vet ./...
+          go build ./...
+          go test -race -count=1 ./...
